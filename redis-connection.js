@@ -13,3 +13,6 @@ function createRedisConnection(){
 export const publisher =  createRedisConnection()
 
 export const subscriber =  createRedisConnection()
+
+//for read's and write's (state)
+export const redis = createRedisConnection()

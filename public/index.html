@@ -97,6 +97,24 @@
             outline-offset: 4px;
         }
 
+        /*Alert*/
+        .error-alert {
+            width: min(760px, 100%);
+            margin: 0 0 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            box-shadow: 0 12px 32px rgba(239, 68, 68, 0.18);
+        }
+
+        .error-alert[hidden] {
+            display: none;
+        }
+
         @media (max-width: 520px) {
             body {
                 padding: 32px 14px;
@@ -122,12 +140,19 @@
 
 <body>
     <h1>CheckBoxes</h1>
+    <div id="errorAlert" class="error-alert" role="alert" aria-live="assertive" hidden></div>
     <div id="container"></div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io()
         const container = document.getElementById('container');
+
+        socket.on('server-error-rate-limit-exceeded', (data) => {
+            const errMsg = data.error;
+            showError(errMsg);
+
+        })
 
         //listening to server event
         socket.on('server-checkbox-change', (data) => {
@@ -166,6 +191,40 @@
 
             }
         })
+
+        // alert
+        const errorAlert = document.getElementById("errorAlert");
+        let errorTimeout;
+
+        function showError(message) {
+            clearTimeout(errorTimeout);
+
+            errorAlert.textContent = message || "Something went wrong.";
+            errorAlert.hidden = false;
+
+            errorTimeout = setTimeout(() => {
+                clearError();
+            }, 5000);
+        }
+
+        function clearError() {
+            errorAlert.textContent = "";
+            errorAlert.hidden = true;
+        }
+
+        async function handleResponse(response) {
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                const errMsg = data.error;
+                showError(errMsg);
+                return;
+            }
+
+            clearError();
+
+            // Continue your success logic here
+        }
 
     </script>
 </body>
